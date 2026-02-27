@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile</title>
+  <style>
+    :root {
+      --color-bg: #f0fdf4;
+      --color-card: #ffffff;
+      --color-primary: #0d9488;
+      --color-primary-hover: #0f766e;
+      --color-text: #1f2937;
+      --color-label: #6b7280;
+      --color-border: #d1d5db;
+      --color-border-focus: #0d9488;
+      --color-overlay: rgba(0, 0, 0, 0.45);
+      --color-success-bg: #ecfdf5;
+      --color-success-text: #065f46;
+      --color-success-border: #6ee7b7;
+      --color-error-bg: #fef2f2;
+      --color-error-text: #991b1b;
+      --color-error-border: #fca5a5;
+      --radius: 12px;
+      --transition: 0.2s ease;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--color-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--color-text);
+      padding: 24px;
+    }
+
+    .card {
+      background: var(--color-card);
+      border-radius: var(--radius);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 28px;
+      color: var(--color-text);
+    }
+
+    /* Two-column grid */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0 28px;
+      align-items: start;
+    }
+
+    /* Avatar column */
+    .avatar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-trigger {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      cursor: pointer;
+      overflow: hidden;
+      border: 3px solid var(--color-border);
+      transition: border-color var(--transition);
+      flex-shrink: 0;
+    }
+
+    .avatar-trigger:hover {
+      border-color: var(--color-primary);
+    }
+
+    .avatar-trigger:focus-visible {
+      outline: 3px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background-color: #e5e7eb;
+    }
+
+    .avatar-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--color-overlay);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .avatar-trigger:hover .avatar-overlay {
+      opacity: 1;
+    }
+
+    .avatar-overlay span {
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.3;
+      padding: 0 6px;
+      pointer-events: none;
+    }
+
+    .avatar-hint {
+      font-size: 0.72rem;
+      color: var(--color-label);
+      text-align: center;
+      max-width: 96px;
+      line-height: 1.4;
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    /* Form column */
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-label);
+    }
+
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--color-border);
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      color: var(--color-text);
+      background: #ffffff;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus {
+      border-color: var(--color-border-focus);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    input[type="text"].invalid,
+    input[type="email"].invalid {
+      border-color: var(--color-error-border);
+      box-shadow: 0 0 0 3px rgba(252, 165, 165, 0.3);
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 10px;
+      background: var(--color-primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), transform 0.1s ease;
+    }
+
+    .btn-save:hover {
+      background: var(--color-primary-hover);
+    }
+
+    .btn-save:active {
+      transform: scale(0.98);
+    }
+
+    .btn-save:focus-visible {
+      outline: 3px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    /* Feedback spans full width below grid */
+    .feedback {
+      display: none;
+      margin-top: 20px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border: 1.5px solid transparent;
+    }
+
+    .feedback.success {
+      display: block;
+      background: var(--color-success-bg);
+      color: var(--color-success-text);
+      border-color: var(--color-success-border);
+    }
+
+    .feedback.error {
+      display: block;
+      background: var(--color-error-bg);
+      color: var(--color-error-text);
+      border-color: var(--color-error-border);
+    }
+
+    /* Collapse to single column on small screens */
+    @media (max-width: 480px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .avatar-col {
+        margin-bottom: 24px;
+      }
+
+      .avatar-hint {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>User Profile</h1>
+
+    <form id="profile-form" novalidate>
+      <div class="profile-grid">
+
+        <!-- Left: avatar -->
+        <div class="avatar-col">
+          <div
+            class="avatar-trigger"
+            id="avatar-trigger"
+            role="button"
+            tabindex="0"
+            aria-label="Upload profile picture"
+          >
+            <img
+              id="avatar-img"
+              class="avatar-img"
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' fill='%23e5e7eb'/%3E%3Ccircle cx='48' cy='37' r='18' fill='%23d1d5db'/%3E%3Cellipse cx='48' cy='84' rx='30' ry='20' fill='%23d1d5db'/%3E%3C/svg%3E"
+              alt="Profile picture"
+            >
+            <div class="avatar-overlay">
+              <span>Change<br>photo</span>
+            </div>
+          </div>
+          <p class="avatar-hint">Click to upload</p>
+          <input type="file" id="file-input" accept="image/*" aria-hidden="true">
+        </div>
+
+        <!-- Right: fields -->
+        <div class="form-col">
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              placeholder="Full Name"
+              maxlength="100"
+              autocomplete="name"
+            >
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="email@example.com"
+              autocomplete="email"
+            >
+          </div>
+
+          <button type="submit" class="btn-save">Save Profile</button>
+        </div>
+
+      </div>
+    </form>
+
+    <div id="feedback" class="feedback" role="alert" aria-live="polite"></div>
+  </div>
+
+  <script>
+    // --- Avatar upload ---
+    const avatarTrigger = document.getElementById('avatar-trigger');
+    const avatarImg = document.getElementById('avatar-img');
+    const fileInput = document.getElementById('file-input');
+
+    avatarTrigger.addEventListener('click', () => fileInput.click());
+
+    avatarTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => { avatarImg.src = e.target.result; };
+      reader.readAsDataURL(file);
+      fileInput.value = '';
+    });
+
+    // --- Form validation & save ---
+    const form = document.getElementById('profile-form');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const feedback = document.getElementById('feedback');
+
+    function showFeedback(type, message) {
+      feedback.textContent = message;
+      feedback.className = 'feedback ' + type;
+    }
+
+    nameInput.addEventListener('input', () => nameInput.classList.remove('invalid'));
+    emailInput.addEventListener('input', () => emailInput.classList.remove('invalid'));
+
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      feedback.className = 'feedback';
+
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      let hasError = false;
+
+      if (!name) { nameInput.classList.add('invalid'); hasError = true; }
+      if (!email || !isValidEmail(email)) { emailInput.classList.add('invalid'); hasError = true; }
+
+      if (hasError) {
+        showFeedback('error', 'Please fill in all required fields with valid values.');
+        return;
+      }
+
+      console.log('Profile saved:', { name, email, avatarSrc: avatarImg.src });
+      showFeedback('success', 'Profile saved successfully!');
+    });
+  </script>
+
+</body>
+</html>
